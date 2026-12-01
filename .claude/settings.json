@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "vidmuse-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "SandAI-org/vidmuse-plugin"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "vidmuse-packaging@vidmuse-plugin": true
+  }
+}
