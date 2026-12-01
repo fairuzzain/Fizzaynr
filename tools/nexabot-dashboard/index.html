@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Studio Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a dark, quiet creator console; numbers first, chrome second.
+   IDEA: the original studio dashboard, rebuilt one-to-one as a working page.
+   PICTURE: the live "Processing now" job wall that keeps moving.
+   COLOUR and TYPE: ink #0A0A0A, panels #171717, cream text, one amber accent #FFC72C; Manrope.
+   LAYOUT: sticky tab bar, 12-column grid of rounded panels, sidebar from 1024px, drawer below. */
+:root{color-scheme:dark;--bg:#0a0a0a;--p:#171717;--p2:#1d1d1d;--p3:#101010;--tab:#181818;--cr:#f5f5f4;--ink:#141414;--ac:#ffc72c;--ac2:#ffe080}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--cr);font:14px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:var(--s,14px);height:var(--s,14px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.c20{color:rgba(245,245,244,.2)}.c25{color:rgba(245,245,244,.25)}.c30{color:rgba(245,245,244,.3)}.c35{color:rgba(245,245,244,.35)}.c40{color:rgba(245,245,244,.4)}.c55{color:rgba(245,245,244,.55)}.c65{color:rgba(245,245,244,.65)}.c80{color:rgba(245,245,244,.8)}.acc{color:var(--ac)}
+.shell{min-height:100svh;padding:10px}@media(min-width:640px){.shell{padding:16px}}@media(min-width:1024px){.shell{padding:20px 20px 20px 276px}}
+.wrap{max-width:1600px;margin:0 auto}
+/* sidebar */
+.side{position:fixed;inset:0 auto 0 0;width:256px;background:#121212;padding:18px 14px;display:flex;flex-direction:column;gap:4px;z-index:50;transform:translateX(-100%);transition:transform .25s;overflow-y:auto}
+.side.open{transform:none}@media(min-width:1024px){.side{transform:none}.menu{display:none!important}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}.scrim.open{display:block}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}.logo{width:34px;height:34px;border-radius:11px;background:var(--ac);color:var(--ink);display:grid;place-items:center;font-weight:800}
+.brand b{display:block;font-size:13px;letter-spacing:.04em}.brand small{font-size:9px;color:rgba(245,245,244,.35)}
+.grp{font-size:8.5px;text-transform:uppercase;letter-spacing:.16em;color:rgba(245,245,244,.25);padding:14px 10px 6px}
+.nl{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;font-size:12px;font-weight:600;color:rgba(245,245,244,.5)}.nl:hover{background:rgba(255,255,255,.05);color:var(--cr)}.nl.on{background:var(--p2);color:var(--cr)}.nl.on svg{color:var(--ac)}
+.sidefoot{margin-top:auto;background:var(--p3);border-radius:16px;padding:12px}
+/* header */
+header{position:sticky;top:8px;z-index:30;padding-bottom:12px}
+.bar{display:flex;flex-direction:column;gap:12px;border-radius:24px;background:var(--p);padding:10px;box-shadow:0 18px 45px rgba(0,0,0,.28)}@media(min-width:1280px){.bar{flex-direction:row;align-items:center;justify-content:space-between}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ib{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--tab);border:0;cursor:pointer;color:rgba(245,245,244,.55)}.ib:hover{color:var(--cr)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-radius:18px;background:var(--tab);padding:6px;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:6px;flex:none;border-radius:12px;padding:8px 12px;font-size:11px;font-weight:600;color:rgba(245,245,244,.45)}.tab:hover{background:rgba(255,255,255,.05);color:var(--cr)}.tab.on{background:var(--ac);color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:40px;border-radius:14px;background:var(--tab);padding:0 14px;font-size:11px;font-weight:500;border:0;cursor:pointer}
+.cta{display:inline-flex;align-items:center;gap:8px;height:40px;border-radius:14px;background:var(--ac);color:var(--ink);padding:0 16px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;border:0;cursor:pointer}.cta:hover{background:var(--ac2)}
+.acct{position:relative}.menu-pop{position:absolute;right:0;top:46px;width:220px;background:var(--p2);border-radius:16px;padding:8px;box-shadow:0 20px 50px rgba(0,0,0,.5);display:none;z-index:60}.menu-pop.open{display:block}
+.menu-pop a,.menu-pop button{display:flex;width:100%;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;font-size:12px;background:none;border:0;cursor:pointer;text-align:left;color:rgba(245,245,244,.7)}.menu-pop a:hover,.menu-pop button:hover{background:rgba(255,255,255,.05);color:var(--cr)}
+/* panels */
+.g{display:grid;gap:12px}.mt{margin-top:12px}
+@media(min-width:1280px){.g12{grid-template-columns:repeat(12,minmax(0,1fr))}.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}}
+@media(min-width:640px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.sp2{grid-column:span 2}}
+.pan{position:relative;overflow:hidden;border-radius:26px;background:var(--p);padding:22px}@media(min-width:640px){.pan{padding:26px}}
+.eb{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.2em;color:rgba(255,199,44,.65)}
+h1{margin:16px 0 0;max-width:12ch;font-size:clamp(2.35rem,4.5vw,4.1rem);font-weight:500;line-height:.95;letter-spacing:-.06em}
+h2{margin:8px 0 0;font-size:20px;font-weight:600;letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
+.stat{border-radius:18px;background:var(--p3);padding:12px 14px}.stat p{margin:0}.lab{font-size:8px;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:rgba(245,245,244,.3)}.val{margin-top:8px!important;font-size:20px;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.note{margin-top:4px!important;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:rgba(245,245,244,.25);white-space:nowrap}
+.card{display:flex;flex-direction:column;justify-content:space-between;min-height:104px;border-radius:22px;background:var(--p);padding:16px;transition:background .2s}a.card:hover{background:var(--p2)}a.card:hover .arr{color:var(--ac)}
+.card h3{margin:0;font-size:14px;font-weight:600}.card p{margin:4px 0 0;font-size:10px;color:rgba(245,245,244,.35)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--p3);padding:6px 12px;font-size:9px;text-transform:uppercase;letter-spacing:.12em}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}.live{animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.35}}
+.jobs{display:grid;grid-auto-flow:column;grid-auto-columns:230px;grid-template-rows:1fr;gap:10px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;margin-top:20px}@media(min-width:640px){.jobs{grid-auto-columns:245px;grid-template-rows:1fr 1fr}}
+.job{border-radius:18px;background:var(--p2);padding:16px;transition:background .3s;animation:in .4s ease}.job:hover{background:#232323}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.job dl{margin:16px 0 0;display:grid;gap:8px}.job dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.job dt{font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:rgba(245,245,244,.3)}.job dd{margin:0;font-size:10.5px;font-weight:500;color:rgba(245,245,244,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{margin-top:12px;height:3px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.prog i{display:block;height:100%;background:var(--ac);transition:width 1s linear}
+.av{position:relative;display:grid;place-items:center;flex:none;border-radius:12px;font-size:11px;font-weight:700;color:rgba(20,20,20,.7)}
+.tag{display:inline-flex;align-items:center;gap:4px;margin-top:4px;border-radius:6px;background:rgba(255,199,44,.1);padding:2px 6px;font-size:7.5px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--ac)}
+.legend{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border-radius:16px;background:var(--p3);padding:10px 14px;font-size:8.5px;text-transform:uppercase;letter-spacing:.12em;color:rgba(245,245,244,.3)}
+.empty{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:20px;background:var(--p3);padding:56px 16px;text-align:center}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.bar1{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:12px}.bar1 i,.bar2 i{display:block;height:100%;border-radius:9px;background:var(--ac);transition:width .6s}
+.bar2{height:4px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}.bar2 i{background:rgba(255,199,44,.55)}
+.lst{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.li{display:flex;align-items:center;gap:12px;border-radius:16px;background:var(--p2);padding:10px 14px;transition:background .2s}a.li:hover{background:#232323}a.li:hover .arr{color:var(--ac)}
+.sq{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:var(--p3);color:rgba(255,199,44,.85)}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.05);font-size:10.5px}.sum div:first-child{border:0;padding-top:0}.sum b{font-size:12px;font-variant-numeric:tabular-nums;color:rgba(245,245,244,.8)}
+.wide{display:flex;width:100%;align-items:center;justify-content:center;gap:6px;border-radius:14px;background:var(--p3);padding:11px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--ac);border:0;cursor:pointer}.wide:hover{background:var(--p2)}
+/* forms + other views */
+label.f{display:block;margin-top:14px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:rgba(245,245,244,.4)}
+.in{display:block;width:100%;margin-top:6px;min-height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.06);background:var(--p3);padding:11px 14px;font-size:16px;outline:0}.in:focus{border-color:rgba(255,199,44,.5)}textarea.in{min-height:110px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.seg button{min-height:40px;border-radius:12px;border:0;background:var(--p3);padding:0 14px;font-size:12px;font-weight:600;color:rgba(245,245,244,.5);cursor:pointer}.seg button.on{background:var(--ac);color:var(--ink)}
+.out{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:16px}
+.thumb{border-radius:16px;background:var(--p2);overflow:hidden}.thumb .ph{aspect-ratio:16/10;display:grid;place-items:center;font-size:11px;color:rgba(245,245,244,.5)}.thumb p{margin:0;padding:10px 12px;font-size:11px;color:rgba(245,245,244,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:14px}th,td{text-align:left;padding:10px 8px;border-top:1px solid rgba(255,255,255,.05)}th{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:rgba(245,245,244,.3);font-weight:500;border:0}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}pre{background:var(--p3);border-radius:14px;padding:14px;overflow-x:auto;color:rgba(245,245,244,.75)}code{overflow-wrap:anywhere}
+.pk{border-radius:20px;background:var(--p3);padding:18px}.pk.on{outline:2px solid var(--ac)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ac);color:var(--ink);font-weight:700;font-size:12px;border-radius:14px;padding:12px 18px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s}.toast.on{opacity:1}
+.demo{font-size:10px;color:rgba(245,245,244,.3);margin-top:14px}
+details{margin-top:12px;border-radius:20px;background:var(--p);padding:16px 20px}summary{cursor:pointer;font-size:12px;color:rgba(245,245,244,.5)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.hide-sm{display:none}@media(min-width:768px){.hide-sm{display:inline-flex}}.sm-hide{display:none}@media(min-width:640px){.sm-hide{display:inline}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scrim" id="scrim"></div>
+<aside class="side" id="side" aria-label="Main menu"></aside>
+<div class="shell"><div class="wrap">
+  <header><div class="bar">
+    <div class="row" style="flex-wrap:nowrap">
+      <button class="ib menu" id="menuBtn" aria-label="Open menu"></button>
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+    <div class="row">
+      <a href="#api-docs" class="pill c40 hide-sm" id="searchDocs"></a>
+      <div class="acct"><button class="pill" id="acctBtn" aria-haspopup="true"></button><div class="menu-pop" id="acctPop"></div></div>
+      <a href="#video-generator" class="cta" id="newGen"></a>
+    </div>
+  </div></header>
+  <main id="view"></main>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const P={ // lucide icon paths
+video:'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+mic:'<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+code:'<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
+search:'<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+up:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+chev:'<path d="m9 18 6-6-6-6"/>',
+spark:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>',
+loader:'<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+crown:'<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+menu:'<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+key:'<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/>',
+book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+hand:'<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+out:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+auto:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>'};
+const I=(n,s=14,c='')=>`<svg class="i ${c}" style="--s:${s}px" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('id-ID');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const store={get(k,d){try{const v=localStorage.getItem('cs-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cs-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- state (sample data, simulated live) ---------- */
+const S=store.get('state',null)||{user:{name:'Fairuz Zain'},credit:1250,plan:'credits',parallel:14,total:48213,keys:[],mine:[],
+  top:[['Rizky Pratama',6120],['Studio Laras',4870],['Dimas A.',3990],['Nadia Putri',3240],['Kreatif ID',2785],['Bayu S.',2110]].map(([name,total])=>({name,total}))};
+const save=()=>store.set('state',{...S,mine:S.mine.slice(0,40)});
+const NAMES=['Rizky Pratama','Studio Laras','Dimas A.','Nadia Putri','Kreatif ID','Bayu S.','Ayu Lestari','Hendra W.','Siti Rahma','PixelHaus','Agus Media','Maya K.'];
+const MODES={video:['Text to video','Start frame','Ingredients'],image:['Text to image','Image edit'],voice:['Voice over'],music:['Music']};
+const MODELS={video:['Omni Flash 1.2','Veo 3 Fast','Veo 3 Quality'],image:['GPT Image 2','Imagen 4','Nano Banana'],voice:['Natural TTS v2'],music:['Music v4']};
+const COST={video:40,image:4,voice:2,music:10};
+let jobs=[],uid=1;
+/* ---------- live Nexabot link (only when opened through tools/nexabot-dashboard/server.py) ---------- */
+let LIVE=null;const DONE=['done','completed','success'],FAIL=['failed','error','cancelled','canceled'];
+const LV={video:[['t2v','Text to video'],['sfv','Start frame'],['i2v','Ingredients']],image:[['img','Text to image']],voice:[['tts','Voice over']],music:[['music','Music']]};
+async function nx(path,opt){const r=await fetch('nx/'+path,{cache:'no-store',...opt});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));return j}
+async function liveInit(){try{const st=await nx('status');if(!st.key){toast('Bridge found, but NEXABOT_API_KEY is missing in .env');return}
+  const [cr,md]=await Promise.all([nx('api/v1/api/credit'),nx('api/v1/modes')]);LIVE={credit:cr,modes:md.modes||{},voices:md.voices||[],models:md.video_models||[],jobs:[]};
+  S.credit=+cr.credit||0;await liveJobs();toast('Connected to Nexabot')}catch(e){LIVE=null}}
+async function liveJobs(){try{const j=await nx('api/v1/jobs');LIVE.jobs=j.jobs||[];A=activity();ST=stats()}catch(e){}}
+async function liveCredit(){try{const cr=await nx('api/v1/api/credit');LIVE.credit=cr;S.credit=+cr.credit||0}catch(e){}}
+const kindOf=j=>j.kind==='video'?'video':j.mode==='img'||j.kind==='image'?'image':j.mode==='tts'||j.kind==='voice'||j.kind==='audio'&&j.mode==='tts'?'voice':j.mode==='music'||j.kind==='music'?'music':j.kind;
+const liveCost=k=>{const c=LIVE.credit;return k==='video'?c.video_credit_cost:k==='image'?c.image_credit_cost:k==='voice'?c.voice_credit_cost:c.credit_cost};
+const media=(j,k)=>{const u=j.storage_url||('nx/api/v1/jobs/'+encodeURIComponent(j.id)+'/download');return k==='video'?`<video src="${esc(u)}" controls preload="metadata" playsinline style="width:100%;aspect-ratio:16/10;object-fit:cover;background:#000;display:block"></video>`:k==='image'?`<img src="${esc(u)}" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block">`:`<div class="ph" style="background:var(--p3);padding:12px"><audio src="${esc(u)}" controls preload="none" style="width:100%"></audio></div>`};
+const fileURI=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+function mkJob(user,kind,opt={}){const src=opt.source||rnd(['web','web','api','api','bot','auto-content']);
+  return{id:uid++,user,kind,source:src,scene_index:src==='auto-content'?1+Math.floor(Math.random()*6):0,mode_label:opt.mode||rnd(MODES[kind]),model_label:opt.model||rnd(MODELS[kind]),
+  state:'queued',born:Date.now(),dur:(kind==='video'?45:kind==='music'?30:14)*1000*(0.6+Math.random()*0.8),start:0,mine:!!opt.mine,prompt:opt.prompt||''}}
+for(let i=0;i<9;i++){const j=mkJob(rnd(NAMES),rnd(['video','video','video','image','voice','music']));j.state='processing';j.start=Date.now()-Math.random()*j.dur*.8;jobs.push(j)}
+jobs.push(mkJob(rnd(NAMES),'video'),mkJob(rnd(NAMES),'image'));
+
+function tick(){const now=Date.now();
+  // queue -> processing (max parallel 14), processing -> done
+  let running=jobs.filter(j=>j.state==='processing').length;
+  for(const j of jobs){if(j.state==='queued'&&running<S.parallel&&now-j.born>2500){j.state='processing';j.start=now;running++}}
+  for(const j of jobs.filter(j=>j.state==='processing'&&now-j.start>=j.dur)){j.state='done';S.total++;
+    const t=S.top.find(u=>u.name===j.user);if(t)t.total++;else S.top.push({name:j.user,total:1});
+    if(j.mine){const m=S.mine.find(m=>m.id===j.mid);if(m){m.status='done';toast(`${m.kindLabel} ready`)}}}
+  jobs=jobs.filter(j=>j.state!=='done');
+  if(Math.random()<.55)jobs.push(mkJob(rnd(NAMES),rnd(['video','video','video','image','image','voice','music'])));
+  save()}
+function activity(){if(LIVE){const act=LIVE.jobs.filter(j=>!DONE.includes(j.status)&&!FAIL.includes(j.status)).map(j=>({id:j.id,user:S.user.name,source:j.source||'api',scene_index:j.scene_index,mode_label:(LIVE.modes[j.mode]||{}).label||j.mode,model_label:j.model_label||j.model||'',
+    start:j.started_at||j.created_at||Date.now(),dur:((LIVE.modes[j.mode]||{}).est||60)*1000,status:j.status,status_text:j.status_text,mine:false}));
+    const q=act.filter(j=>/queue|pending|wait/i.test(j.status));const pr=act.filter(j=>!q.includes(j));
+    return{activity:act,total:LIVE.jobs.length,processing:pr.length,queued:q.length,web:act.filter(j=>j.source==='web').length,api:act.filter(j=>!j.source||j.source==='api').length,bot:act.filter(j=>j.source==='bot'||j.source==='auto-content').length}}
+  const a=jobs.filter(j=>j.state==='processing');
+  return{activity:a,total:jobs.length,processing:a.length,queued:jobs.length-a.length,web:a.filter(j=>j.source==='web').length,api:a.filter(j=>j.source==='api').length,bot:a.filter(j=>j.source==='bot').length}}
+function stats(){if(LIVE)return{total_generated:LIVE.jobs.filter(j=>DONE.includes(j.status)).length,top_users:[]};const sum=S.top.reduce((s,u)=>s+u.total,0)||1;return{total_generated:S.total,top_users:[...S.top].sort((a,b)=>b.total-a.total).slice(0,5).map(u=>({...u,pct:Math.round(u.total/sum*100)}))}}
+function planInfo(){if(LIVE){const c=LIVE.credit;return{label:'Nexabot API',detail:`${c.credit_cost} per request · video ${c.video_credit_cost} · image ${c.image_credit_cost}`}}return S.plan==='api'?{label:'API Unlimited',detail:`${S.parallel} parallel via API`}:S.plan==='unlimited'?{label:'Unlimited',detail:'No credit deduction'}:{label:'Credits',detail:'Pay per generation'}}
+
+/* ---------- pieces ---------- */
+function av(name,cls){let h=0;for(const c of String(name||'creator'))h=31*h+c.charCodeAt(0)|0;
+  const parts=String(name||'').trim().split(/\s+/).filter(Boolean),ini=parts.length?parts.length===1?parts[0].slice(0,2).toUpperCase():(parts[0][0]+parts[1][0]).toUpperCase():'?';
+  const hue=Math.abs(h)%360;return`<span class="av" style="width:${cls}px;height:${cls}px;background:linear-gradient(135deg,hsl(${hue} 45% 86%),hsl(${(hue+40)%360} 40% 74%))" title="${esc(name)}">${esc(ini)}</span>`}
+const stat=(l,v,n)=>`<div class="stat"><p class="lab">${l}</p><p class="val">${esc(v)}</p>${n?`<p class="note">${esc(n)}</p>`:''}</div>`;
+const NAV=[['Studio',[['dashboard','Dashboard','dash'],['video-generator','Video Generator','video'],['image-generator','Image Generator','image'],['voice-generator','Voice Generator','mic'],['music-generator','Music Generator','music'],['auto-content','Auto Content','auto']]],
+  ['Developers',[['api-keys','API Keys','key'],['api-docs','API Docs','book']]],['Account',[['credits','Credits & Wallet','coins'],['commission','Commission','hand'],['account-settings','Settings','gear']]]];
+const TABS=[['dashboard','Dashboard','dash'],['video-generator','Video','video'],['api-docs','API','code']];
+
+function chrome(r){
+  $('side').innerHTML=`<div class="brand"><span class="logo">${I('spark',16)}</span><span><b>CREATOR STUDIO</b><small>AI video · image · voice · music</small></span></div>`+
+    NAV.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([h,l,i])=>`<a class="nl ${r===h?'on':''}" href="#${h}">${I(i,15)}${l}</a>`).join('')).join('')+
+    `<div class="sidefoot"><p class="lab">Credits left</p><p class="val acc">${fmt(S.credit)}</p><a class="wide" style="margin-top:10px" href="#credits">${I('plus',12)} Buy credits</a></div>`;
+  $('tabs').innerHTML=TABS.map(([h,l,i])=>`<a class="tab ${r===h||(h==='video-generator'&&r!=='dashboard'&&r.endsWith('generator'))?'on':''}" href="#${h}">${I(i,13)}${l}</a>`).join('');
+  const pi=planInfo();
+  $('tabs').insertAdjacentHTML('beforeend',`<span class="tab" style="cursor:default" title="${LIVE?'Linked to your Nexabot account':'Sample data'}"><span class="dot ${LIVE?'live':''}" style="background:${LIVE?'#34d399':'#71717a'}"></span>${LIVE?'Live · Nexabot':'Demo data'}</span>`);
+  $('acctBtn').innerHTML=`${av(S.user.name,24)}<span class="c80" style="font-weight:600">${esc(S.user.name.split(' ')[0])}</span><span class="acc" style="font-variant-numeric:tabular-nums">${LIVE||S.plan==='credits'?fmt(S.credit):pi.label}</span>`;
+  $('acctPop').innerHTML=`<div style="padding:8px 10px 10px"><b style="font-size:13px">${esc(S.user.name)}</b><p class="c35" style="margin:2px 0 0;font-size:10px">${esc(pi.label)} · ${esc(pi.detail)}</p></div>
+    <a href="#credits">${I('coins')} Credits &amp; Wallet</a><a href="#api-keys">${I('key')} API Keys</a><a href="#account-settings">${I('gear')} Settings</a><button id="logout">${I('out')} Log out</button>`;
+}
+
+/* ---------- views ---------- */
+let A=activity(),ST=stats();
+function vDashboard(){
+  const pi=planInfo(),C=fmt(S.credit),H=A.processing;
+  const tools=[['video-generator','Video Generator','Text, start frame, ingredients','video'],['image-generator','Image Generator','Images from a prompt','image'],['voice-generator','Voice Generator','Natural voice over','mic'],['music-generator','Music Generator','Music from a description','music']];
+  const T=ST.top_users;
+  return`<section class="g g12">
+  <div class="pan s5"><div aria-hidden="true" style="position:absolute;right:-56px;top:-56px;width:192px;height:192px;border-radius:50%;background:rgba(255,199,44,.07)"></div>
+    <p class="eb" style="color:rgba(255,199,44,.7)">Welcome back, ${esc(S.user.name)}</p><h1>Your creative workspace.</h1>
+    <p class="c40" style="margin:16px 0 0;max-width:24rem;font-size:14px">One place for video, image, voice, and music. Track progress and continue your work without switching pages.</p>
+    <div class="g" style="margin-top:28px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${stat('Credits',C,'balance')}${stat('Processing',H,A.queued+' queued')}${stat('Generated',fmt(ST.total_generated),'total')}</div></div>
+  <div class="g g2 s7">
+    <a class="card" href="#video-generator"><div class="row" style="justify-content:space-between;align-items:flex-start"><span style="color:rgba(255,199,44,.8)">${I('video',18)}</span><span class="c20 arr">${I('up')}</span></div><div><h3>Video Generator</h3><p>Text, start frame, ingredients</p></div></a>
+    <a class="card" href="#api-docs"><div class="row" style="justify-content:space-between;align-items:flex-start"><span style="color:rgba(255,199,44,.8)">${I('code',18)}</span><span class="c20 arr">${I('up')}</span></div><div><h3>API Reseller</h3><p>Omni Flash 1.2 via API key</p></div></a>
+    <div class="card sp2"><div class="row" style="justify-content:space-between;align-items:flex-start"><span class="sq acc" style="width:36px;height:36px">${I('spark',15)}</span><span class="chip c55" style="font-size:8px"><span class="dot" style="background:#34d399"></span> Active</span></div>
+      <div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:nowrap"><div><h3>${esc(pi.label)}</h3><p>${esc(pi.detail)}</p></div><a href="#credits" class="chip" style="border-radius:10px;font-weight:800;color:rgba(255,199,44,.8)">Manage ${I('chev',12)}</a></div></div>
+  </div></section>
+  <section class="g g12 mt">
+  <div class="pan s8"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><p class="eb">Live activity</p><h2>Processing now</h2></div>
+    <div class="row"><span class="chip c55"><span class="dot live" style="background:#34d399"></span> realtime</span><span class="chip c40" style="font-variant-numeric:tabular-nums">${A.total} jobs</span></div></div>
+    ${A.activity.length===0?`<div class="empty">${I('loader',22,'spin c20')}<p class="c35" style="margin:0">No generations running.</p></div>`:
+    `<div class="jobs" id="jobs">${A.activity.map(e=>{const p=Math.min(99,Math.round((Date.now()-e.start)/e.dur*100));return`<article class="job"><div class="row" style="flex-wrap:nowrap;gap:12px">${av(e.user,36)}<div style="flex:1"><p style="margin:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.user)}${e.mine?' <span class="acc" style="font-size:9px">· you</span>':''}</p>${e.source==='auto-content'?`<span class="tag">${I('spark',8)} Auto Content${e.scene_index?' · Scene '+e.scene_index:''}</span>`:''}</div></div>
+      <dl><div><dt>Mode</dt><dd>${esc(e.mode_label)}</dd></div><div><dt>Model</dt><dd>${esc(e.model_label||'—')}</dd></div></dl><div class="prog"><i style="width:${p}%"></i></div></article>`}).join('')}</div>
+    <p class="c25" style="margin:12px 0 0;font-size:9px;text-transform:uppercase;letter-spacing:.14em">Scroll to see all →</p>
+    <div class="legend"><span class="row" style="gap:6px"><span class="dot" style="background:#38bdf8"></span> Web ${A.web}</span><span class="row" style="gap:6px"><span class="dot" style="background:#fbbf24"></span> API ${A.api}</span><span class="row" style="gap:6px"><span class="dot" style="background:#a78bfa"></span> Bot ${A.bot}</span><span class="c20" style="margin-left:auto">60s batch</span></div>`}
+  </div>
+  ${LIVE?vRecent():''}<div class="pan s4" ${LIVE?'hidden':''}><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div><p class="eb">Community</p><h2><span style="color:rgba(255,199,44,.8)">${I('crown',16)}</span> Top creators</h2></div>
+    <div class="stat" style="text-align:right;padding:8px 12px"><p class="lab" style="font-size:7.5px">Total</p><p class="acc" style="margin:2px 0 0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums">${fmt(ST.total_generated)}</p></div></div>
+    ${T.length===0?`<div class="stat" style="margin-top:16px;padding:40px 20px;text-align:center"><p class="c35" style="font-size:12px">No generation data yet.</p></div>`:
+    `<div class="lst"><article class="stat" style="padding:16px;border-radius:20px"><div class="row" style="justify-content:space-between"><span class="chip" style="background:var(--ac);color:var(--ink);font-weight:800;font-size:7.5px;padding:4px 10px">${I('crown',10)} #1 creator</span><span style="font-size:10px;color:rgba(255,199,44,.7)">${T[0].pct}%</span></div>
+      <div class="row" style="margin-top:16px;gap:12px;flex-wrap:nowrap">${av(T[0].name,44)}<div><p style="margin:0;font-size:14px;font-weight:600">${esc(T[0].name)}</p><p class="c35" style="margin:2px 0 0;font-size:9px">${fmt(T[0].total)} generate</p></div></div>
+      <div class="bar1"><i style="width:${Math.max(4,T[0].pct)}%"></i></div></article>
+      ${T.slice(1,5).map((e,t)=>`<div class="li" style="gap:10px"><span class="stat c30" style="padding:0;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;font-size:9px;font-weight:600">${String(t+2).padStart(2,'0')}</span>${av(e.name,32)}<div style="flex:1"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><p class="c80" style="margin:0;font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.name)}</p><span class="c45" style="font-size:10px;font-variant-numeric:tabular-nums;color:rgba(245,245,244,.45)">${fmt(e.total)}</span></div><div class="bar2"><i style="width:${Math.max(3,e.pct)}%"></i></div></div></div>`).join('')}</div>`}
+    <div class="row c25" style="margin-top:16px;justify-content:space-between;font-size:8.5px;text-transform:uppercase;letter-spacing:.12em"><span class="row" style="gap:6px"><span style="color:rgba(255,199,44,.6)">${I('chart',10)}</span> Community output</span><span>Automatic</span></div>
+  </div></section>
+  <section class="g g12 mt">
+  <div class="pan s5"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="eb">Shortcut</p><h2>Quick start</h2></div><span class="c25" style="font-size:9px;text-transform:uppercase;letter-spacing:.12em">4 tools</span></div>
+    <div class="lst">${tools.map(([h,l,n,i])=>`<a class="li" href="#${h}"><span class="sq">${I(i,15)}</span><span style="flex:1"><span style="display:block;font-size:12px;font-weight:600">${l}</span><span class="c30" style="display:block;font-size:9.5px">${n}</span></span><span class="c20 arr">${I('chev')}</span></a>`).join('')}</div></div>
+  <div class="pan s7" style="display:flex;flex-direction:column"><p class="eb">Account</p><h2>Summary</h2>
+    <div class="sum" style="margin-top:16px">${[['Credits',C],['Processing',H],['Queue',A.queued],['Generated',fmt(ST.total_generated)],['Plan',pi.label]].map(([k,v])=>`<div><span class="c35">${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+    <a href="#credits" class="wide" style="margin-top:16px">Manage credits ${I('up',12)}</a>
+    <a href="#help" class="row c30" style="margin-top:auto;padding-top:16px;justify-content:space-between;font-size:9.5px">Need help? Chat with us ${I('up',12)}</a></div>
+  </section>
+  <p class="demo">${LIVE?'Live from your Nexabot account through the local bridge: jobs refresh every 5 s, credits every 30 s. Community stats need a website login, so recent results show instead.':`Sample data, simulated live: jobs start, progress and finish on their own every few seconds. Your own generations from the tool pages join the same queue. Open the page through <code>tools/nexabot-dashboard/server.py</code> to link it to Nexabot.`}</p>
+  <details ${LIVE?'hidden':''}><summary>Use your own numbers</summary><p class="c40" style="font-size:12px">Paste the JSON from your <code>/api/v1/activity</code> and <code>/api/v1/stats</code> responses merged into one object, e.g. <code>{"total_generated":120,"top_users":[{"name":"Me","total":80}],"credit":500}</code>.</p>
+    <textarea class="in" id="paste" aria-label="Your JSON"></textarea><button class="cta" id="applyPaste" style="margin-top:10px">Apply</button></details>`}
+
+function vRecent(){const d=LIVE.jobs.filter(j=>DONE.includes(j.status)).slice(0,4);
+  return`<div class="pan s4"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div><p class="eb">Your account</p><h2><span style="color:rgba(255,199,44,.8)">${I('spark',16)}</span> Recent results</h2></div>
+  <div class="stat" style="text-align:right;padding:8px 12px"><p class="lab" style="font-size:7.5px">Done</p><p class="acc" style="margin:2px 0 0;font-size:14px;font-weight:600">${fmt(ST.total_generated)}</p></div></div>
+  ${d.length?`<div class="out" style="grid-template-columns:repeat(2,minmax(0,1fr))">${d.map(j=>`<div class="thumb">${media(j,kindOf(j))}<p title="${esc(j.prompt)}">${esc(j.prompt||j.mode)}</p></div>`).join('')}</div>`:`<div class="empty"><p class="c35" style="margin:0">No finished jobs yet.</p></div>`}</div>`}
+const GEN={video:{t:'Video Generator',n:'Text, start frame, ingredients',ar:['16:9','9:16','1:1']},image:{t:'Image Generator',n:'Images from a prompt',ar:['1:1','16:9','9:16','4:5']},voice:{t:'Voice Generator',n:'Natural voice over',ar:null},music:{t:'Music Generator',n:'Music from a description',ar:null}};
+let draft={};
+function vGenLive(k){const g=GEN[k],L=LV[k],d=draft['L'+k]||(draft['L'+k]={mode:L[0][0],ratio:'1',res:'720',aspect:'1',voice:LIVE.voices.includes('Charon')?'Charon':LIVE.voices[0]||'',prompt:''});
+  const need=(LIVE.modes[d.mode]||{}).media||'none',mine=LIVE.jobs.filter(j=>kindOf(j)===k),cost=liveCost(k);
+  const seg=(f,opts)=>`<div class="seg" data-f="${f}">${opts.map(([v,l])=>`<button type="button" class="${d[f]===v?'on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  return`<section class="g g12"><div class="pan s5"><p class="eb">Create · live</p><h2>${g.t}</h2><p class="c40" style="margin:6px 0 0">${esc((LIVE.modes[d.mode]||{}).desc||g.n)}</p>
+  <form id="genForm">${L.length>1?`<label class="f">Mode</label>${seg('mode',L)}`:''}
+  ${k==='video'?`<label class="f">Orientation</label>${seg('ratio',[['1','Landscape'],['2','Portrait']])}<label class="f">Resolution</label>${seg('res',[['720','720p'],['1080','1080p']])}`:''}
+  ${k==='image'?`<label class="f">Aspect ratio</label>${seg('aspect',[['1','1:1'],['2','16:9'],['5','9:16']])}`:''}
+  ${k==='voice'?`<label class="f" for="voice">Voice</label><select class="in" id="voice">${LIVE.voices.map(v=>`<option ${d.voice===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`:''}
+  ${need.startsWith('image')?`<label class="f" for="file">${need==='image:1'?'Start frame image':'Ingredient images (1-3)'}</label><input class="in" type="file" id="file" accept="image/*" ${need==='image:1'?'':'multiple'} required>`:''}
+  <label class="f" for="prompt">${k==='voice'?'Script':'Prompt'}</label><textarea class="in" id="prompt" required>${esc(d.prompt)}</textarea>
+  <div class="row" style="margin-top:16px;justify-content:space-between"><span class="c40" style="font-size:12px">Cost: <b class="acc">${cost} credits</b> · Balance ${fmt(S.credit)}</span><button class="cta" type="submit" id="goBtn">${I('spark',14)} Generate</button></div></form></div>
+  <div class="pan s7"><div class="row" style="justify-content:space-between"><div><p class="eb">Nexabot jobs</p><h2>Your generations</h2></div><span class="chip c40">${mine.length} items</span></div>
+  ${mine.length?`<div class="out">${mine.map(j=>`<div class="thumb">${DONE.includes(j.status)?media(j,k):`<div class="ph" style="background:var(--p3)"><span style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;text-align:center">${FAIL.includes(j.status)?`<span style="color:#f87171">Failed</span><span class="c35">${esc(j.error)}</span>`:`${I('loader',20,'spin')}${esc(j.status_text||j.status)}`}</span></div>`}
+  <p title="${esc(j.prompt)}">${esc(j.prompt||j.mode)}</p>${DONE.includes(j.status)&&j.downloadable!==false?`<a class="c55" style="display:block;padding:0 12px 10px;font-size:11px" href="nx/api/v1/jobs/${encodeURIComponent(j.id)}/download" target="_blank" rel="noopener">Download</a>`:''}</div>`).join('')}</div>`:
+  `<div class="empty"><p class="c35" style="margin:0">No ${g.t.replace(' Generator','').toLowerCase()} jobs on this account yet.</p></div>`}</div></section>`}
+async function liveSubmit(k,prompt,extra={}){const d=draft['L'+k]||{mode:LV[k][0][0],ratio:'1',res:'720',aspect:'1'};const body={mode:extra.mode||d.mode,prompt};
+  if(k==='video'){body.ratio=+(extra.ratio||d.ratio);body.resolution=+d.res}if(k==='image')body.aspect=+d.aspect;if(k==='voice')body.voice=$('voice')?$('voice').value:d.voice;
+  const f=$('file');if(f&&f.files.length&&!extra.mode)body.media=await Promise.all([...f.files].slice(0,3).map(fileURI));
+  const r=await nx('api/v1/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});await Promise.all([liveJobs(),liveCredit()]);return r}
+function vGen(k){if(LIVE)return vGenLive(k);const g=GEN[k],d=draft[k]||(draft[k]={mode:MODES[k][0],model:MODELS[k][0],ar:g.ar?g.ar[0]:'',prompt:''});
+  const mine=S.mine.filter(m=>m.kind===k),cost=S.plan==='credits'?COST[k]:0;
+  return`<section class="g g12"><div class="pan s5"><p class="eb">Create</p><h2>${g.t}</h2><p class="c40" style="margin:6px 0 0">${g.n}</p>
+   <form id="genForm"><label class="f">Mode</label><div class="seg" data-f="mode">${MODES[k].map(m=>`<button type="button" class="${d.mode===m?'on':''}" data-v="${m}">${m}</button>`).join('')}</div>
+   <label class="f" for="model">Model</label><select class="in" id="model">${MODELS[k].map(m=>`<option ${d.model===m?'selected':''}>${m}</option>`).join('')}</select>
+   ${g.ar?`<label class="f">Aspect ratio</label><div class="seg" data-f="ar">${g.ar.map(m=>`<button type="button" class="${d.ar===m?'on':''}" data-v="${m}">${m}</button>`).join('')}</div>`:''}
+   ${d.mode==='Start frame'||d.mode==='Image edit'||d.mode==='Ingredients'?`<label class="f" for="file">Reference image</label><input class="in" type="file" id="file" accept="image/*">`:''}
+   <label class="f" for="prompt">${k==='voice'?'Script':'Prompt'}</label><textarea class="in" id="prompt" required placeholder="${k==='voice'?'Text to be spoken…':k==='music'?'Upbeat lo-fi with soft piano, 90 bpm…':'A slow dolly shot through a rainy neon street at night…'}">${esc(d.prompt)}</textarea>
+   <div class="row" style="margin-top:16px;justify-content:space-between"><span class="c40" style="font-size:12px">Cost: <b class="acc">${cost?cost+' credits':'Unlimited'}</b> · Balance ${fmt(S.credit)}</span><button class="cta" type="submit">${I('spark',14)} Generate</button></div></form></div>
+   <div class="pan s7"><div class="row" style="justify-content:space-between"><div><p class="eb">History</p><h2>Your generations</h2></div><span class="chip c40">${mine.length} items</span></div>
+   ${mine.length?`<div class="out">${mine.map(m=>`<div class="thumb"><div class="ph" style="background:${m.status==='done'?`linear-gradient(135deg,hsl(${m.hue} 50% 30%),hsl(${(m.hue+60)%360} 55% 15%))`:'var(--p3)'}">${m.status==='done'?`<span style="display:flex;flex-direction:column;align-items:center;gap:6px">${I(k==='voice'?'mic':k==='music'?'music':k,22)}Ready · ${esc(m.ar||m.model)}</span>`:`<span style="display:flex;flex-direction:column;align-items:center;gap:6px">${I('loader',20,'spin')}Processing</span>`}</div><p title="${esc(m.prompt)}">${esc(m.prompt)}</p></div>`).join('')}</div>`:
+   `<div class="empty"><span class="c20">${I(k==='voice'?'mic':k==='music'?'music':k,22)}</span><p class="c35" style="margin:0">Nothing yet. Write a prompt and press Generate.</p></div>`}</div></section>`}
+
+function vCredits(){const packs=[[100,'Rp 25.000'],[500,'Rp 110.000'],[1500,'Rp 300.000']];
+  return`<section class="g g12"><div class="pan s7"><p class="eb">Wallet</p><h2>Credits &amp; Wallet</h2><div class="g" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+   ${packs.map(([c,p])=>`<div class="pk"><p class="lab">Top up</p><p class="val acc">${fmt(c)} credits</p><p class="c40" style="margin:4px 0 12px;font-size:12px">${p}</p><button class="wide" data-buy="${c}">Buy</button></div>`).join('')}</div>
+   <p class="eb" style="margin-top:24px">Plan</p><div class="g" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+   ${[['credits','Credits','Pay per generation'],['unlimited','Unlimited','No credit deduction'],['api','API Unlimited',S.parallel+' parallel via API']].map(([k,l,d])=>`<div class="pk ${S.plan===k?'on':''}"><h3 style="margin:0;font-size:14px">${l}</h3><p class="c40" style="margin:4px 0 12px;font-size:11px">${d}</p><button class="wide" data-plan="${k}">${S.plan===k?'Current plan':'Switch'}</button></div>`).join('')}</div>
+   <p class="demo">Demo checkout: buttons add credits locally, no payment is taken.</p></div>
+   <div class="pan s5"><p class="eb">Pricing</p><h2>Cost per generation</h2><div class="sum" style="margin-top:16px">${Object.entries(COST).map(([k,v])=>`<div><span class="c35">${GEN[k].t}</span><b>${v} credits</b></div>`).join('')}</div></div></section>`}
+
+function vKeys(){return`<div class="pan"><div class="row" style="justify-content:space-between"><div><p class="eb">Developers</p><h2>API Keys</h2></div><button class="cta" id="newKey">${I('plus')} New key</button></div>
+  ${S.keys.length?`<div class="scroll"><table><thead><tr><th>Name</th><th>Key</th><th>Created</th><th></th></tr></thead><tbody>${S.keys.map((k,i)=>`<tr><td>${esc(k.name)}</td><td><code>${esc(k.key.slice(0,10))}…${esc(k.key.slice(-4))}</code></td><td>${esc(k.at)}</td><td class="n"><button class="chip c55" style="border:0;cursor:pointer" data-copy="${i}">Copy</button> <button class="chip" style="border:0;cursor:pointer;color:#f87171" data-del="${i}">Revoke</button></td></tr>`).join('')}</tbody></table></div>`:
+  `<div class="empty"><span class="c20">${I('key',22)}</span><p class="c35" style="margin:0">No API keys yet.</p></div>`}<p class="demo">${LIVE?'Live mode uses the NEXABOT_API_KEY from your .env through the local bridge; it never reaches this page. ':''}Keys made here are local placeholders for trying the page, not real credentials.</p></div>`}
+
+function vDocs(){return`<div class="pan"><p class="eb">Developers</p><h2>API Docs</h2><p class="c40">Omni Flash 1.2 via API key. Send the key as a Bearer token.</p>
+  <pre>curl -X POST https://your-host/api/v1/generate \\
+  -H "Authorization: Bearer $API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"type":"video","mode":"text","model":"omni-flash-1.2","prompt":"...","aspect_ratio":"16:9"}'</pre>
+  <h2 style="font-size:16px;margin-top:20px">Endpoints used by this dashboard</h2>
+  <div class="scroll"><table><thead><tr><th>Method</th><th>Path</th><th>Returns</th></tr></thead><tbody>
+  <tr><td>GET</td><td><code>/api/auth/me</code></td><td>user, credit, unlimited_active, api_unlimited_active, api_unlimited_parallel</td></tr>
+  <tr><td>GET</td><td><code>/api/v1/activity</code></td><td>activity[], total, processing, queued, web, api, bot (polled every 5 s)</td></tr>
+  <tr><td>GET</td><td><code>/api/v1/stats</code></td><td>total_generated, top_users[] (polled every 30 s)</td></tr></tbody></table></div></div>`}
+
+/* ---------- Auto Content (templates.json = the 93 templates of the original page) ---------- */
+let TPL=null,AC={cat:'ugc',q:'',tpl:null,ans:{},img:{},lang:store.get('ac-lang','id'),ratio:1,res:720,dur:10,unl:true,err:'',busy:false};
+const CAT_ICON={ugc:'mic',product:'image',fashion:'spark',food:'coins',tutorial:'book',talking:'mic',animation:'spark',story:'video',place:'dash'};
+const LANGS=[['id','Bahasa Indonesia'],['en','English'],['ms','Bahasa Melayu'],['jv','Javanese'],['su','Sundanese'],['ar','Arabic'],['zh','Mandarin Chinese'],['ja','Japanese'],['ko','Korean'],['hi','Hindi'],['th','Thai'],['vi','Vietnamese'],['tl','Filipino'],['es','Spanish'],['pt','Portuguese'],['fr','French'],['de','German']];
+fetch('templates.json').then(r=>r.json()).then(d=>{TPL=d;if(route==='auto-content')render()}).catch(()=>{TPL={cats:[],templates:[]};if(route==='auto-content')render()});
+function pickTpl(id){const t=TPL.templates.find(x=>x.id===id);if(!t)return;const saved=store.get('ac-answers',{});AC.tpl=t;AC.err='';
+  Object.values(AC.img).forEach(v=>URL.revokeObjectURL(v.url));AC.img={};AC.ans={};
+  for(const f of t.fields)AC.ans[f.id]=f.type==='select'?(f.default??f.options[0].value):(saved[f.id]||'');
+  AC.ratio=t.defaultRatio||1;AC.dur=t.defaultDuration||10;if(!t.voice)AC.lang=AC.lang||'id'}
+const acCost=()=>LIVE?(LIVE.credit.auto_content_credit_cost??0.5):0.5;
+function vAuto(){if(!TPL)return`<div class="pan"><div class="empty">${I('loader',22,'spin c20')}<p class="c35" style="margin:0">Loading templates…</p></div></div>`;
+  const q=AC.q.trim().toLowerCase(),cats=TPL.cats,all=TPL.templates;
+  const list=q?all.filter(t=>(t.name+' '+t.description+' '+t.tags.join(' ')).toLowerCase().includes(q)):all.filter(t=>t.category===AC.cat);
+  const cat=cats.find(c=>c.id===AC.cat)||{};const t=AC.tpl;
+  const res=(LIVE?LIVE.jobs.filter(j=>j.source==='auto-content'):S.mine.filter(m=>m.auto)).slice(0,6);
+  const tag=x=>`<span class="chip c40" style="padding:4px 8px;font-size:8.5px">${x}</span>`;
+  const field=f=>{const v=AC.ans[f.id]??'',lab=`<span class="row" style="justify-content:space-between;font-size:11px;color:rgba(245,245,244,.7);margin-top:12px"><span>${esc(f.label)}${f.required?'<span class="acc"> *</span>':''}</span>${f.type!=='select'&&f.maxLength?`<span class="c30" style="font-size:9.5px">${String(v).length}/${f.maxLength}</span>`:''}</span>`;
+    const inp=f.type==='select'?`<select class="in" data-ans="${esc(f.id)}">${f.options.map(o=>`<option value="${esc(o.value)}" ${o.value===v?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`:
+      f.type==='textarea'?`<textarea class="in" data-ans="${esc(f.id)}" maxlength="${f.maxLength||500}" placeholder="${esc(f.placeholder||'')}" style="min-height:84px">${esc(v)}</textarea>`:
+      `<input class="in" data-ans="${esc(f.id)}" maxlength="${f.maxLength||200}" placeholder="${esc(f.placeholder||'')}" value="${esc(v)}">`;
+    return`<label style="display:block">${lab}${inp}</label>${f.help?`<p class="c30" style="margin:4px 0 0;font-size:10px">${esc(f.help)}</p>`:''}`};
+  const sec=(title,body,right='')=>`<div style="margin-top:22px"><div class="row" style="justify-content:space-between"><p class="lab" style="font-size:9px;letter-spacing:.18em">${title}</p>${right}</div>${body}</div>`;
+  const composer=!t?`<div class="empty" style="margin-top:14px"><span class="acc">${I('spark',22)}</span><b style="font-size:14px">Pick a template</b><p class="c35" style="margin:0;max-width:30ch;font-size:12px">Choose a content type from the library. We will ask a few simple questions and build the video for you.</p></div>`:
+   `<div class="stat" style="margin-top:14px;padding:16px;border-radius:20px"><div class="row" style="justify-content:space-between"><p class="eb" style="font-weight:800">${esc((cats.find(c=>c.id===t.category)||{}).name||'')}</p><button class="chip c40" style="border:0;cursor:pointer" data-acchange="1">← Change</button></div>
+     <h3 style="margin:8px 0 0;font-size:16px;font-weight:600">${esc(t.name)}</h3><p class="c40" style="margin:6px 0 0;font-size:11.5px">${esc(t.description)}</p></div>
+   ${t.images.length?sec('Reference photos',`<div class="row" style="margin-top:10px;align-items:flex-start">${t.images.map(im=>{const u=AC.img[im.id];return`<label class="ph" title="${esc(im.hint||'')}" style="position:relative;width:112px;height:112px;border-radius:14px;border:1px dashed rgba(255,255,255,.15);display:grid;place-items:center;text-align:center;cursor:pointer;overflow:hidden;background:var(--p3)">
+      ${u?`<img src="${u.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><button type="button" class="chip" data-acrm="${esc(im.id)}" aria-label="Remove ${esc(im.label)}" style="position:absolute;top:6px;right:6px;border:0;cursor:pointer;padding:4px 7px">✕</button>`:`<span class="c40" style="font-size:9.5px;padding:8px">${I('image',16)}<br>${esc(im.label)}${im.required?'<span class="acc"> *</span>':''}</span>`}
+      <input type="file" accept="image/*" data-acimg="${esc(im.id)}" style="position:absolute;opacity:0;width:1px;height:1px"></label>`}).join('')}</div>
+      <p class="c35" style="margin:8px 0 0;font-size:10.5px">${t.images.map(e=>esc(e.label)+(e.required?'':' (optional)')).join(' · ')}</p>`,`<span class="c30" style="font-size:10px">${Object.keys(AC.img).length}/${t.images.length}</span>`):''}
+   ${sec('Details',t.fields.map(field).join(''))}
+   ${t.voice?sec('Voice language',`<select class="in" data-aclang="1">${LANGS.map(([v,l])=>`<option value="${v}" ${AC.lang===v?'selected':''}>${l}</option>`).join('')}<option value="none" ${AC.lang==='none'?'selected':''}>No voice (music &amp; ambience only)</option></select>`):''}
+   ${sec('Format',`<div class="seg" data-acf="ratio"><button type="button" class="${AC.ratio==1?'on':''}" data-v="1">16:9</button><button type="button" class="${AC.ratio==2?'on':''}" data-v="2">9:16</button></div>
+     <div class="seg" data-acf="res"><button type="button" class="${AC.res==720?'on':''}" data-v="720">720p</button><button type="button" class="${AC.res==1080?'on':''}" data-v="1080">1080p</button></div>
+     <div class="row stat" style="margin-top:8px;padding:4px 6px 4px 12px;flex-wrap:nowrap"><label for="acdur" class="c55" style="font-size:10px;font-weight:600;flex:none">Duration</label><button type="button" class="ib" style="width:30px;height:30px" data-acdur="-1" aria-label="Shorter">−</button>
+     <input id="acdur" type="range" min="3" max="15" step="1" value="${AC.dur}" style="flex:1;accent-color:#ffc72c"><button type="button" class="ib" style="width:30px;height:30px" data-acdur="1" aria-label="Longer">+</button><b style="width:40px;text-align:center;font-size:11px">${AC.dur}s</b></div>`)}
+   ${S.plan!=='credits'||LIVE?`<div class="g" style="margin-top:20px;grid-template-columns:1fr 1fr;gap:4px;border-radius:14px;background:var(--tab);padding:4px"><button type="button" class="pill" data-acunl="1" style="justify-content:center;${AC.unl?'background:var(--p3);color:var(--cr)':'color:rgba(245,245,244,.45);background:none'}">♾️ Unlimited</button><button type="button" class="pill" data-acunl="0" style="justify-content:center;${!AC.unl?'background:var(--p3);color:var(--cr)':'color:rgba(245,245,244,.45);background:none'}">${I('coins',12)} Credits (${acCost()})</button></div>`:''}
+   ${AC.err?`<p style="margin:12px 0 0;color:#fda4af;font-size:12px">${esc(AC.err)}</p>`:''}
+   <button type="button" class="cta" data-acgo="1" ${AC.busy?'disabled':''} style="width:100%;height:52px;margin-top:12px;justify-content:center;font-size:14px;text-transform:none;letter-spacing:0">${I('spark',18)} ${AC.busy?'Sending…':'Generate'} <span style="font-size:10px;opacity:.6">· ${AC.unl&&(S.plan!=='credits'||LIVE)?'Unlimited':acCost()+' credits'}</span></button>
+   <p class="c30" style="font-size:10px;margin:10px 0 0">Results appear in the left column. The prompt stays here as long as you keep this page open.</p>`;
+  return`<section class="g g12"><div class="s8" style="display:flex;flex-direction:column;gap:12px">
+   <div class="pan"><p class="eb">Studio</p><h2 style="font-size:26px">Auto Content</h2><p class="c40" style="margin:8px 0 0;max-width:48ch">Pick a template — UGC ads, product showcases, tutorials, animation and more. Answer a few questions, add your photos, and generate a ready-to-post video.</p></div>
+   ${res.length?`<div class="pan"><div class="row" style="justify-content:space-between"><p class="eb">Your results</p><span class="chip c40">${res.length}</span></div><div class="out">${res.map(j=>LIVE?`<div class="thumb">${DONE.includes(j.status)?media(j,'video'):`<div class="ph" style="background:var(--p3)">${FAIL.includes(j.status)?'<span style="color:#f87171">Failed</span>':I('loader',20,'spin')+' '+esc(j.status_text||j.status)}</div>`}<p>${esc(j.prompt)}</p></div>`:`<div class="thumb"><div class="ph" style="background:${j.status==='done'?`linear-gradient(135deg,hsl(${j.hue} 50% 30%),hsl(${(j.hue+60)%360} 55% 15%))`:'var(--p3)'}">${j.status==='done'?'Ready (demo)':I('loader',20,'spin')+' Processing'}</div><p>${esc(j.prompt)}</p></div>`).join('')}</div></div>`:''}
+   <div class="pan"><div class="row" style="justify-content:space-between"><p class="lab" style="font-size:9px;letter-spacing:.18em">Template library · ${all.length} templates</p>
+     <label class="row stat" style="padding:0 12px;min-width:min(100%,260px);flex-wrap:nowrap"><span class="c35">${I('search')}</span><input id="acq" class="in" style="border:0;margin:0;background:none;padding-left:4px" placeholder="Search templates…" value="${esc(AC.q)}" aria-label="Search templates"></label></div>
+     <div class="g" style="margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px">${cats.map(c=>{const n=all.filter(t=>t.category===c.id).length,on=!q&&c.id===AC.cat;return`<button type="button" data-accat="${esc(c.id)}" class="li" style="border:0;cursor:pointer;text-align:left;${on?'background:var(--ac);color:var(--ink)':''}"><span class="sq" style="${on?'background:rgba(0,0,0,.1);color:var(--ink)':''}">${I(CAT_ICON[c.id]||'spark',15)}</span><span><b style="display:block;font-size:12px">${esc(c.name)}</b><span style="font-size:9.5px;opacity:.55">${n} templates</span></span></button>`}).join('')}</div>
+     <p class="c55" style="margin:14px 0 0;font-size:12px">${q?`${list.length} results for “${esc(AC.q)}”`:esc(cat.description||'')}</p>
+     ${list.length?`<div class="g" style="margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">${list.map(x=>{const on=t&&t.id===x.id;return`<button type="button" data-actpl="${esc(x.id)}" class="job" style="border:${on?'1px solid var(--ac)':'1px solid transparent'};cursor:pointer;text-align:left;color:inherit;${on?'background:rgba(255,199,44,.08)':''}">
+       <div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><b style="font-size:13.5px">${esc(x.name)}</b>${on?`<span class="sq" style="width:20px;height:20px;border-radius:50%;background:var(--ac);color:var(--ink)">✓</span>`:x.popular?`<span class="tag" style="margin:0;flex:none">Popular</span>`:''}</div>
+       <p class="c55" style="margin:8px 0 0;font-size:11.5px">${esc(x.description)}</p>
+       <div class="row" style="gap:5px;margin-top:12px">${tag(x.defaultRatio==2?'9:16':'16:9')}${x.voice?tag('Voice'):''}${x.images.length?tag(x.images.some(i=>i.required)?'Photo':'Photo optional'):''}${x.tags.map(k=>tag(esc(k))).join('')}</div></button>`}).join('')}</div>`:`<div class="empty"><p class="c35" style="margin:0">No template matches your search.</p></div>`}
+   </div></div>
+   <div class="s4"><div class="pan" style="position:sticky;top:96px"><div class="row" style="justify-content:space-between"><p class="lab" style="font-size:9px;letter-spacing:.18em">Auto content</p><span class="acc" style="font-size:9px;font-weight:700">${acCost()} credits</span></div>${composer}</div></div></section>`}
+async function acGenerate(){const t=AC.tpl;if(!t||AC.busy)return;
+  for(const im of t.images)if(im.required&&!AC.img[im.id]){AC.err=`Please upload "${im.label}".`;return render()}
+  for(const f of t.fields)if(f.required&&!String(AC.ans[f.id]||'').trim()){AC.err=`Please fill in "${f.label}".`;return render()}
+  AC.err='';const fields={};for(const f of t.fields)fields[f.id]=String(AC.ans[f.id]||'').trim();
+  const keep={};for(const k of['brand','product','details','audience','cta','place','location'])if(fields[k])keep[k]=fields[k];store.set('ac-answers',keep);store.set('ac-lang',AC.lang);
+  const ims=t.images.filter(i=>AC.img[i.id]),n=fields.brand||fields.place||fields.topic||'',label=t.name+(n?' · '+n:'');
+  const useU=AC.unl&&(S.plan!=='credits'||!!LIVE);const lang=t.voice?AC.lang:'none';
+  if(!LIVE){const cost=useU?0:acCost();if(cost>S.credit){AC.err='Not enough credits — top up first';return render()}S.credit-=cost;const mid=Date.now()+Math.random();
+    S.mine.unshift({id:mid,kind:'video',kindLabel:'Auto Content',auto:true,prompt:label,model:'Omni Flash 1.2',ar:AC.ratio==2?'9:16':'16:9',status:'processing',hue:Math.floor(Math.random()*360)});
+    const j=mkJob(S.user.name,'video',{source:'auto-content',mode:ims.length?'Ingredients':'Text to video',model:'Omni Flash 1.2',mine:true,prompt:label});j.mid=mid;jobs.push(j);save();toast('Queued (demo) — watch it on the dashboard');return render()}
+  AC.busy=true;render();
+  try{const media=await Promise.all(ims.map(i=>fileURI(AC.img[i.id].file)));
+    await nx('api/v1/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:media.length?'i2v':'t2v',prompt:'',telegram_id:'web',media,ratio:AC.ratio,resolution:AC.res,duration:AC.dur,use_unlimited:useU?true:undefined,
+      auto_content:{template:t.id,fields,images:ims.map(i=>i.id),lang,ratio:AC.ratio,resolution:AC.res,duration:AC.dur}})});
+    await Promise.all([liveJobs(),liveCredit()]);toast('Sent to Nexabot')}catch(e){AC.err='Nexabot: '+e.message}AC.busy=false;render()}
+function vSimple(t,body){return`<div class="pan"><p class="eb">Studio</p><h2>${t}</h2>${body}</div>`}
+function vSettings(){return`<div class="pan" style="max-width:640px"><p class="eb">Account</p><h2>Settings</h2><form id="setForm"><label class="f" for="nm">Display name</label><input class="in" id="nm" value="${esc(S.user.name)}" required>
+  <label class="f" for="par">API parallel slots</label><input class="in" id="par" type="number" min="1" max="50" value="${S.parallel}">
+  <div class="row" style="margin-top:16px"><button class="cta" type="submit">Save</button><button class="pill c55" type="button" id="reset">Reset demo data</button></div></form></div>`}
+
+const ROUTES={dashboard:vDashboard,'video-generator':()=>vGen('video'),'image-generator':()=>vGen('image'),'voice-generator':()=>vGen('voice'),'music-generator':()=>vGen('music'),
+  credits:vCredits,'api-keys':vKeys,'api-docs':vDocs,'account-settings':vSettings,
+  'auto-content':vAuto,
+  commission:()=>vSimple('Commission',`<p class="c40">Share your referral link and earn 10% of every top-up from people you invite.</p><div class="row"><input class="in" readonly id="ref" value="https://your-host/r/${esc(S.user.name.toLowerCase().replace(/\W+/g,''))}" style="flex:1"><button class="cta" id="copyRef">Copy</button></div><div class="g" style="margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${stat('Invited',0,'people')}${stat('Earned','Rp 0','total')}${stat('Rate','10%','per top-up')}</div>`),
+  help:()=>vSimple('Help',`<p class="c40">Support runs through the studio's Telegram channel. Open it from the original site; this replica has no live chat.</p><a class="wide" href="#dashboard">Back to dashboard</a>`)};
+
+/* ---------- render + events ---------- */
+let route='dashboard';
+function render(){const r=(location.hash||'#dashboard').slice(1);route=ROUTES[r]?r:'dashboard';chrome(route);
+  const sx=$('jobs')?$('jobs').scrollLeft:0;$('view').innerHTML=ROUTES[route]();if($('jobs'))$('jobs').scrollLeft=sx;
+  $('side').classList.remove('open');$('scrim').classList.remove('open')}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function submitGen(k,prompt,extra={}){const cost=S.plan==='credits'?COST[k]:0;if(cost>S.credit){toast('Not enough credits — top up first');location.hash='credits';return false}
+  S.credit-=cost;const d=draft[k]||{},mid=Date.now()+Math.random();
+  const kindLabel=GEN[k].t.replace(' Generator','');S.mine.unshift({id:mid,kind:k,kindLabel,prompt,model:d.model||MODELS[k][0],ar:d.ar,status:'processing',hue:Math.floor(Math.random()*360)});
+  const j=mkJob(S.user.name,k,{source:extra.source||'web',mode:d.mode,model:d.model,mine:true,prompt});j.mid=mid;if(extra.scene)j.scene_index=extra.scene;jobs.push(j);save();return true}
+
+$('menuBtn').innerHTML=I('menu',17);$('searchDocs').innerHTML=I('search')+'Search docs';$('newGen').innerHTML=I('plus')+'<span class="sm-hide">New generation</span>';
+$('menuBtn').onclick=()=>{$('side').classList.add('open');$('scrim').classList.add('open')};$('scrim').onclick=()=>{$('side').classList.remove('open');$('scrim').classList.remove('open')};
+$('acctBtn').onclick=e=>{e.stopPropagation();$('acctPop').classList.toggle('open')};document.addEventListener('click',()=>$('acctPop').classList.remove('open'));
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.accat){AC.cat=b.dataset.accat;AC.q='';render()}
+  if(b.dataset.actpl){pickTpl(b.dataset.actpl);render();if(innerWidth<1280)scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
+  if(b.dataset.acchange){AC.tpl=null;render()}
+  if(b.dataset.acrm){e.preventDefault();URL.revokeObjectURL(AC.img[b.dataset.acrm].url);delete AC.img[b.dataset.acrm];render()}
+  if(b.dataset.acdur){AC.dur=Math.max(3,Math.min(15,AC.dur+ +b.dataset.acdur));render()}
+  if(b.dataset.acunl){AC.unl=b.dataset.acunl==='1';render()}
+  if(b.dataset.acgo)acGenerate();
+  const acs=b.closest('[data-acf]');if(acs){AC[acs.dataset.acf]=+b.dataset.v;render()}
+  if(b.id==='logout'){toast('Signed out (demo) — reload to sign back in');S.user.name='Guest';save();render()}
+  const seg=b.closest('.seg');if(seg&&seg.dataset.f){const k=route.split('-')[0],dk=LIVE?'L'+k:k;draft[dk][seg.dataset.f]=b.dataset.v;if(LIVE&&$('voice'))draft[dk].voice=$('voice').value;if(!LIVE)draft[k].model=$('model').value;render()}
+  if(b.dataset.buy){S.credit+=+b.dataset.buy;save();toast(`+${fmt(b.dataset.buy)} credits added`);render()}
+  if(b.dataset.plan){S.plan=b.dataset.plan;save();toast('Plan: '+planInfo().label);render()}
+  if(b.id==='newKey'){const a=new Uint8Array(16);crypto.getRandomValues(a);S.keys.unshift({name:'Key '+(S.keys.length+1),key:'sk_demo_'+[...a].map(x=>x.toString(16).padStart(2,'0')).join(''),at:new Date().toLocaleDateString('id-ID')});save();render();toast('Key created')}
+  if(b.dataset.del){S.keys.splice(+b.dataset.del,1);save();render();toast('Key revoked')}
+  if(b.dataset.copy||b.id==='copyRef'){const v=b.id==='copyRef'?$('ref').value:S.keys[+b.dataset.copy].key;navigator.clipboard.writeText(v).then(()=>toast('Copied'),()=>toast('Copy blocked — select the text instead'))}
+  if(b.id==='reset'){try{localStorage.removeItem('cs-state')}catch(e){}location.hash='dashboard';location.reload()}
+  if(b.id==='applyPaste'){try{const o=JSON.parse($('paste').value);if(o.total_generated!=null)S.total=+o.total_generated||0;if(Array.isArray(o.top_users))S.top=o.top_users.map(u=>({name:String(u.name),total:+u.total||0}));if(o.credit!=null)S.credit=+o.credit||0;save();ST=stats();render();toast('Applied')}catch(err){toast('That is not valid JSON')}}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='genForm'&&LIVE){const k=route.split('-')[0],p=$('prompt').value.trim();if(!p)return;const b=$('goBtn');b.disabled=true;b.textContent='Sending…';
+    liveSubmit(k,p).then(()=>{draft['L'+k].prompt='';toast('Sent to Nexabot');render()}).catch(err=>{toast('Nexabot: '+err.message);b.disabled=false;b.textContent='Generate'});return}
+  if(f.id==='genForm'){const k=route.split('-')[0],p=$('prompt').value.trim();draft[k].model=$('model').value;if(!p)return;if(submitGen(k,p)){draft[k].prompt='';A=activity();render();toast('Queued — watch it on the dashboard')}}
+  if(f.id==='setForm'){S.user.name=$('nm').value.trim()||S.user.name;S.parallel=Math.max(1,Math.min(50,+$('par').value||14));save();render();toast('Saved')}
+});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+// polling cadence mirrors the original: activity every 5 s, stats every 30 s, paused while the tab is hidden
+let lastMine='';setInterval(async()=>{if(document.hidden)return;if(LIVE){const before=LIVE.jobs.map(j=>j.status).join();await liveJobs();if(route==='dashboard'||(route.endsWith('generator')&&LIVE.jobs.map(j=>j.status).join()!==before))render();return}tick();A=activity();const m=S.mine.map(x=>x.status).join();if(route==='dashboard'||(route.endsWith('generator')&&m!==lastMine))render();lastMine=m},5000);
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.acimg&&el.files[0]){const f=el.files[0];if(AC.img[el.dataset.acimg])URL.revokeObjectURL(AC.img[el.dataset.acimg].url);AC.img[el.dataset.acimg]={file:f,url:URL.createObjectURL(f)};AC.err='';render()}
+  if(el.dataset.aclang)AC.lang=el.value;if(el.id==='acdur'){AC.dur=+el.value;render()}});
+document.addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.ans!==undefined){AC.ans[el.dataset.ans]=el.value;const c=el.parentElement.querySelector('.c30');if(c&&el.maxLength>0)c.textContent=el.value.length+'/'+el.maxLength}
+  if(el.id==='acq'){AC.q=el.value;const pos=el.selectionStart;render();const n=$('acq');n.focus();n.setSelectionRange(pos,pos)}
+  if(el.id==='acdur'){AC.dur=+el.value;el.parentElement.querySelector('b').textContent=el.value+'s'}if(e.target.id==='prompt'){const k=route.split('-')[0],dk=LIVE?'L'+k:k;if(draft[dk])draft[dk].prompt=e.target.value}});
+setInterval(async()=>{if(!document.hidden){if(LIVE)await liveCredit();ST=stats();if(route==='dashboard')render()}},30000);
+setInterval(()=>{if(document.hidden||route!=='dashboard')return;document.querySelectorAll('#jobs .job').forEach((el,i)=>{const j=A.activity[i];if(j)el.querySelector('.prog i').style.width=Math.min(99,Math.round((Date.now()-j.start)/j.dur*100))+'%'})},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){A=activity();render()}});
+render();
+liveInit().then(()=>{if(LIVE)render()});
+}
+</script>
+</body>
+</html>
