@@ -17,7 +17,6 @@ variables (`.env` at the repo root, see `.env.example`) when the environment cha
 - **Images: ChatGPT images** for every skill — `python "$ROOT/.claude/skills/codex-image/openai_image.py"`
   (gpt-image models, `OPENAI_IMAGE_API_KEY`). Nexabot `img` only if it fails twice.
 - Video clips, music and TTS: Nexabot. Do not switch to paid video connectors.
-  Exception: `guizang-magi2-skill` uses the LibTV MCP (`libtv` in `.mcp.json`) for MAGI-2 video, as the user chose.
 - Never put API keys in chat, print them, or commit `.env`.
 
 ## Use Claude Code as little as possible (delegate the writing)

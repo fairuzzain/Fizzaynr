@@ -4,6 +4,14 @@ license: AGPL-3.0
 description: MAGI-2 视频提示词调优、LibTV MCP（含 Antigravity 适配修复）画布编排，以及 Video to Code（视频转一镜到底交互网页）与 Code to Video（静音代码动作灰盒转风格化大片）双向内容生产工作流。只要用户想写或优化 MAGI-2 提示词、在 Antigravity / Claude Code / Codex 里接入或修复 LibTV MCP、把参考视频与透明底贴纸做成视差滚动产品官网、或者用代码预演灰盒精准控制 AI 视频动作，哪怕没提这个 skill，都应先读它再动手。End-to-end MAGI-2 prompt optimization, LibTV MCP setup & Antigravity adapter fix, and bidirectional Video-to-Code / Code-to-Video co-creation workflows.
 ---
 
+> **In this repo (Fizzaynr): no LibTV — use Nexabot.** Skip every LibTV MCP step and
+> `scripts/setup_libtv_antigravity.py`. Keep the MAGI-2 prompt rules, the Video to Code method and the
+> two local scripts. Generate with Nexabot (`NB="${NEXABOT_TS:-$ROOT/vendor/Motion_as_kit/nexabot/nexabot.ts}"`):
+> video clips `bun $NB sfv "<prompt>" --media <start-frame.png> --out <path>` (the code grey-box
+> previs / setting images become the start frame and the prompt), images via `codex-image`
+> (Nexabot `img` only if it fails twice), music `bun $NB music "<prompt>" --out <path>`.
+> Outputs go to `${RUNS_DIR:-$ROOT/runs}/guizang-magi2-skill/<slug>`.
+
 # MAGI-2 × Coding Agent 双向创作指南（Video to Code & Code to Video）
 
 这份 Skill 来自一次围绕 LibTV 上 **MAGI-2** 视频模型与编程大模型（Google Neon / Claude / GPT）的完整实战。
