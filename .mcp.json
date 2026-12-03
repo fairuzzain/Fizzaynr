@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ggcs": {
+      "type": "http",
+      "url": "https://goheadgaucho.com/api/cinema/mcp"
+    }
+  }
+}
