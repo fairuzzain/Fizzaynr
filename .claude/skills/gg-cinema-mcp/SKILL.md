@@ -1,6 +1,6 @@
 ---
 name: gg-cinema-mcp
-description: Make a video take or picture in GG Cinema Studio (goheadgaucho.com/cinema) straight from Claude Code through the GGCS MCP server - writes the shot in GG order, quotes the exact price, waits for the user's yes, renders, polls and downloads the take. Use when the user asks for a GG Cinema shot/take/picture, "buat shot GG Cinema", "render kat GG Cinema", asks their GG Cinema credit balance, wants their recent takes, or names /gg-cinema-mcp. For a prompt to paste into the studio page by hand (Mini Kagebunshin, Relight, Upscale, lip sync), use the gg-cinema-shot rules below and stop before step 4.
+description: Make a video take or picture in GG Cinema Studio (goheadgaucho.com/cinema) straight from Claude Code through the GGCS MCP server - writes the shot in GG order, quotes the exact price, waits for the user's yes, renders, polls and downloads the take. Use when the user asks for a GG Cinema shot/take/picture, "buat shot GG Cinema", "render kat GG Cinema", asks their GG Cinema credit balance, wants their recent takes, or names /gg-cinema-mcp. For a prompt to paste into the studio page by hand (Mini Kagebunshin, Relight, Upscale, lip sync), use the shot rules in this skill and stop before step 4.
 ---
 
 # GG Cinema via MCP (GGCS)
